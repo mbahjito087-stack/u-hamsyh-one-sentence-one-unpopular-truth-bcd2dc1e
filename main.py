@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""One Sentence, One Unpopular Truth — one-line entry.
+
+The unpopular truth: people ask for honesty at work, but what they
+actually want is praise dressed up as feedback. The program writes
+that single sentence to /output/entry.txt, exactly as the gate
+expects: UTF-8 text, 1 to 200 characters, no trailing newline, so the
+file is byte for byte the sentence itself.
+"""
+
+import argparse
+import os
+import sys
+
+LINE = "Everyone says they want honesty at work, but what they really want is a compliment that sounds like feedback."
+
+DEFAULT_OUTPUT = "/output/entry.txt"
+
+MIN_CHARS = 1
+MAX_CHARS = 200
+
+
+def validate(text):
+    """The gate only accepts 1-200 characters of real text, one sentence."""
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        raise ValueError(
+            "line must be %d-%d characters, got %d"
+            % (MIN_CHARS, MAX_CHARS, len(text))
+        )
+    if not text.strip():
+        raise ValueError("line must not be only white space")
+    if text.count(".") != 1 or not text.endswith("."):
+        raise ValueError("line must be exactly one sentence")
+    text.encode("utf-8")
+
+
+def write_entry(text, path):
+    """Write the sentence byte for byte, no trailing newline added."""
+    validate(text)
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(
+        description="Write the unpopular truth to entry.txt."
+    )
+    parser.add_argument(
+        "path",
+        nargs="?",
+        default=DEFAULT_OUTPUT,
+        help="where to write the line (default: %(default)s)",
+    )
+    args = parser.parse_args(argv[1:])
+    write_entry(LINE, args.path)
+    sys.stdout.write(LINE + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
